@@ -266,4 +266,34 @@
   .md-typeset table:not([class]) td {
     background: transparent !important;
   }
+
+  /* -------------------------------------------------------------------------
+   * SEARCH HIGHLIGHTS -- INK OFF (2026-12-15)
+   *
+   * > Michael, printing Pre-Performance Announcement after a search: *"i like
+   * > that it highlights the search on the screen but when i hit PRINT it also
+   * > PRINTS the highlighted bits."*
+   *
+   * `search.highlight` (mkdocs.yml) wraps every match in `<mark
+   * data-md-highlight>` when a reader lands via `?h=`. Screen state, not
+   * content: nobody authored it and it changes with whatever was typed. Same
+   * "Background graphics ON" reader the markdown-table block names, so it prints.
+   *
+   * In subject, not borrowed: this decides what colour a mark is (none).
+   *
+   * No toggle. A highlight is never wanted on paper, so a control would be a
+   * choice with one right answer. Michael picked the fix over the toggle, 12-15.
+   *
+   * SCOPED BY THE ATTRIBUTE, NOT BY `mark`. `pymdownx.mark` emits a bare
+   * `<mark>` for authored `==text==`, and that IS content. The attribute is the
+   * only thing that tells the two apart. Text stays; only the ink goes.
+   *
+   * Order stays free: no other print sheet declares on `mark`. Unverified in a
+   * browser print; one print from a search result settles it.
+   * --------------------------------------------------------------------- */
+  .md-typeset mark[data-md-highlight] {
+    background: transparent !important;
+    color: inherit !important;
+    box-shadow: none !important;
+  }
 }
