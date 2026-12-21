@@ -1,32 +1,18 @@
-/* THE PRINT COMPOSER -- BUILD 12. Reasoning lives in specs/print-compose.md;
- * this header keeps only the rules the code below must obey.
+/* THE PRINT COMPOSER -- BUILD 12. Reasoning: specs/print-compose.md and
+ * specs/print-menu.md. This header keeps only rules the code must obey.
  *
- * Pick several articles, order them, print as ONE document. Opened from the
- * printer panel ("Compose...") or `#compose`.
+ * Opened from the print window (printmenu.js) or `#compose`. `show()` is the
+ * print window's door: straight to the preview, no stack screen.
  *
- * ⭐ window.print() prints one document, so the composer FETCHES each article's
- * built HTML and stitches the bodies into ONE <article class="md-content__inner
- * md-typeset"> inside this page's .md-content. Every print sheet and the print
- * menu apply unchanged: to them it is simply this page's content.
- *
- * 🔴 THE FENCE IS THE SEARCH INDEX (public pages only; unlisted are excluded,
- * hidden are not built). A body still carrying a router curtain is SKIPPED and
- * named, never printed.
- *
+ * ⭐ Fetches each article's built HTML and stitches the bodies into ONE
+ * .md-content__inner inside this page, so every print sheet applies unchanged.
+ * 🔴 FENCE = the search index (public pages only). A body still carrying a
+ * router curtain is SKIPPED and named, never printed.
  * LINK LAW (print-packet.md §3): ids -> sN-id; #frag -> #sN-frag; a page in the
  * stack -> #sM[-frag]; other relative href/src/srcset AND inline style url()
- * -> absolute. 🔴 The letterhead logo is an inline background-image with a
- * page-relative URL (buildstamp.py); unresolved, it points one level off and
- * prints a blank corner. Resolve BEFORE the cover clones the stamp.
- *
- * 📄 EACH ARTICLE KEEPS ITS LETTERHEAD AND FOOT; only screen-only
- * `.buildstamp--foot` is stripped. The cover borrows the first letterhead.
- *
- * 📚 PRESETS (binder-type.md B9): `binders.json` from docrender/binder.py lists
- * `type: binder` pages and programs with `export: [packet]`, each with a `kind`,
- * plus an {url: id} map, so "Copy as binder" returns real `chain:` ids. Section
- * entries carry no `loc` and are skipped here. Missing file = no presets row.
- *
+ * -> absolute, BEFORE the cover clones the letterhead (else a blank corner).
+ * Each article keeps its letterhead and foot; only `.buildstamp--foot` goes.
+ * PRESETS: `binders.json` (binder.py); entries without `loc` are sections.
  * State: sessionStorage (dies with the tab).
  */
 (function () {
@@ -224,7 +210,7 @@
       document.documentElement.classList.add("dr-compose-on");
       var note = r.skipped.length ? " \u00b7 skipped: " + r.skipped.join("; ") : "";
       var pr = btn("dr-compose__btn", "Print", null, "Print");
-      var ed = btn("dr-compose__btn dr-compose__btn--quiet", "Back to the stack", null, "Edit stack");
+      var ed = btn("dr-compose__btn dr-compose__btn--quiet", "Change the pages", null, "Edit pages");
       var ex = btn("dr-compose__btn dr-compose__btn--quiet", "Leave the composed document", null, "Exit");
       pr.addEventListener("click", function () { window.print(); });
       ed.addEventListener("click", function () { open(); });
@@ -244,6 +230,17 @@
     built = bar = null;
     document.documentElement.classList.remove("dr-compose-on");
     if (!quiet) window.scrollTo(0, 0);
+  }
+
+  // printmenu.js's door: no stack screen. Off-site pages drop; none left = error.
+  function show(locs, title) {
+    return library().then(function () {
+      S.stack = (locs || []).filter(function (l) { return BYLOC[l] !== undefined; });
+      S.title = title || "";
+      save();
+      if (!S.stack.length) throw new Error("none of those pages are on this site");
+      return preview();
+    });
   }
 
   // ---------------------------------------------------------------- the view
@@ -428,6 +425,7 @@
   // ---------------------------------------------------------------- open/close
   function open() {
     if (!view) build();
+    titleEl.value = S.title;
     view.hidden = false;
     document.documentElement.classList.add("dr-compose-lock");
     status("Loading the page list\u2026");
@@ -441,7 +439,7 @@
     if (location.hash === "#compose") history.replaceState(null, "", location.pathname + location.search);
   }
 
-  window.drPrintCompose = { open: open, close: close };
+  window.drPrintCompose = { open: open, close: close, show: show };
   function hash() { if (location.hash === "#compose") open(); }
   window.addEventListener("hashchange", hash);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hash); else hash();
