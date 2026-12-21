@@ -2,9 +2,9 @@
   "site": "hml",
   "name": "HML_LLC",
   "base_url": "https://mawizorek.github.io/hml-docs/",
-  "built": "2026-12-21T13:50:11Z",
+  "built": "2026-12-21T13:53:02Z",
   "engine": "0.1.0",
-  "engine_ref": "0123d2cb270badf4b8dc9e6da47ed31906257d01",
+  "engine_ref": "bd46dade0a1e57bf5284f2c83c91ef09b3795ecb",
   "pages": [
     {
       "id": "home",
